@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>LipiKhol — Nepali PDF to Unicode</title>
+    <meta
+      name="description"
+      content="Recover Unicode from Preeti, Kantipur, Himali, Sagarmatha, Kanchan and PCS Nepali documents. Review scans and export text locally in your browser."
+    />
+    <meta name="theme-color" content="#faf9f6" />
+    <meta property="og:title" content="LipiKhol — Nepali PDF to Unicode" />
+    <meta
+      property="og:image"
+      content="https://chhatramani01.github.io/lipikhol/preview.webp"
+    />
+    <link rel="icon" href="logo.webp" />
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="preload"
+      as="font"
+      href="vendor/fonts/serif-normal.woff2"
+      type="font/woff2"
+      crossorigin
+    />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a class="brand" href="./"><img src="logo.webp" alt="" />LipiKhol</a>
+        <nav>
+          <button id="home" class="current" data-ne="रूपान्तरण">Converter</button
+          ><button data-open="guide" data-ne="प्रयोग विधि">How it works</button
+          ><button data-open="dev" data-ne="विकासकर्ता">Developers</button>
+        </nav>
+        <div class="right">
+          <button id="lang"><i data-i="globe"></i><span>नेपाली</span></button
+          ><a
+            href="https://github.com/chhatramani01/lipikhol"
+            class="gh"
+            target="_blank"
+            rel="noopener"
+            ><i data-i="git"></i>GitHub<i data-i="arrow"></i
+          ></a>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section id="intro">
+        <div class="hero">
+          <img class="land" src="valley.webp" alt="" />
+          <div class="copy">
+            <div class="eyebrow">
+              <b></b><span data-ne="न्यायएलएम परियोजना">A NyayaLM project</span>
+            </div>
+            <h1 id="title">Nepali PDFs to<br /><em>Unicode text.</em></h1>
+            <p
+              data-ne="पुराना नेपाली फन्टमा लेखिएका कागजातलाई खोज्न, प्रतिलिपि बनाउन र सच्याउन मिल्ने पाठमा बदल्नुहोस्।"
+            >
+              Turn legacy Nepali documents into text you can search, copy and
+              edit.
+            </p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tabs">
+            <button class="selected" id="pdfTab" aria-pressed="true">
+              <i data-i="pdf"></i
+              ><span data-ne="पीडीएफ फाइल">PDF files</span></button
+            ><button id="textTab" aria-pressed="false">
+              <i data-i="type"></i
+              ><span data-ne="पाठ टाँस्नुहोस्">Paste text</span></button
+            ><span class="local"
+              ><i data-i="shield"></i
+              ><span data-ne="तपाईंको उपकरणमै"
+                >Processed on this device</span
+              ></span
+            >
+          </div>
+          <div id="pdfPanel">
+            <div id="drop">
+              <div class="papers" aria-hidden="true">
+                <span></span><span></span><span><i data-i="up"></i></span>
+              </div>
+              <h2 data-ne="पीडीएफ यहाँ छोड्नुहोस्">Drop your PDFs here</h2>
+              <p data-ne="एक वा धेरै फाइल · प्रति फाइल ६४ MiB सम्म">
+                One or more files · Up to 64 MiB each
+              </p>
+              <div class="actions">
+                <button class="primary" id="browse">
+                  <i data-i="upload"></i
+                  ><span data-ne="फाइल छान्नुहोस्">Choose files</span></button
+                ><button class="link" id="sample">
+                  <span data-ne="नमुना हेर्नुहोस्">Try a sample</span
+                  ><i data-i="right"></i>
+                </button>
+              </div>
+            </div>
+            <div class="supported">
+              <span data-ne="समर्थित फन्ट">Supported fonts</span>
+              <div>
+                <span>Preeti</span><span>Kantipur</span><span>Himali</span
+                ><span>Sagarmatha</span><span>Kanchan</span
+                ><span>PCS Nepali</span><span>Siddhi</span>
+              </div>
+            </div>
+          </div>
+          <div id="typePanel" hidden>
+            <div class="typegrid">
+              <label
+                ><span class="line"
+                  ><span data-ne="पुरानो फन्ट">Legacy text</span
+                  ><select id="font" aria-label="Source font"></select></span
+                ><textarea
+                  id="source"
+                  spellcheck="false"
+                  placeholder="g]kfn ;/sf/"
+                  aria-label="Legacy text"
+                ></textarea>
+              </label>
+              <label
+                ><span class="line"
+                  >Unicode
+                  <button id="copyText" class="link">
+                    <i data-i="copy"></i><span data-ne="प्रतिलिपि">Copy</span>
+                  </button></span
+                ><textarea
+                  id="target"
+                  readonly
+                  lang="ne"
+                  placeholder="नेपाल सरकार"
+                  aria-label="Unicode output"
+                ></textarea>
+              </label>
+            </div>
+            <div class="line">
+              <button class="link" id="fill" data-ne="उदाहरण राख्नुहोस्">
+                Fill example</button
+              ><button class="link" id="clear" data-ne="मेटाउनुहोस्">Clear</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <input
+        type="file"
+        multiple
+        accept=".pdf,application/pdf"
+        id="picker"
+        hidden
+      />
+      <section id="work" hidden>
+        <div class="line top">
+          <button id="back" class="link">
+            <i data-i="left"></i
+            ><span data-ne="फर्कनुहोस्">Converter</span></button
+          ><button id="new" class="outline">
+            <i data-i="plus"></i><span data-ne="फाइल थप्नुहोस्">Add files</span>
+          </button>
+        </div>
+        <div class="line files">
+          <select id="fileList" aria-label="Choose document"></select>
+          <div class="row">
+            <button
+              id="remove"
+              class="icon"
+              title="Remove document"
+              aria-label="Remove document"
+            >
+              <i data-i="trash"></i></button
+            ><button id="zip" class="outline" hidden>Export all</button
+            ><button id="export" class="primary">
+              <i data-i="down"></i><span data-ne="निर्यात">Export</span>
+            </button>
+          </div>
+        </div>
+        <div id="progress" role="status"></div>
+        <div id="review" hidden>
+          <div class="toolbar">
+            <div class="row">
+              <button id="prev" class="icon" aria-label="Previous page">
+                <i data-i="left"></i></button
+              ><input
+                id="page"
+                type="number"
+                min="1"
+                aria-label="Page number"
+              /><span id="pages"></span
+              ><button id="next" class="icon" aria-label="Next page">
+                <i data-i="right"></i>
+              </button>
+            </div>
+            <div class="row">
+              <input
+                id="query"
+                type="search"
+                placeholder="Find in document"
+                aria-label="Search document"
+              /><button class="outline" id="find" aria-label="Next result">
+                <i data-i="search"></i>
+              </button>
+            </div>
+            <button class="link" id="flags"></button
+            ><button class="outline" id="inspect">
+              <i data-i="type"></i> Fonts
+            </button>
+          </div>
+          <div id="alerts" hidden></div>
+          <div class="spread">
+            <div class="pane">
+              <div class="line">
+                <strong data-ne="मूल पीडीएफ">Original PDF</strong>
+                <div class="row">
+                  <button class="link" id="rawBtn">Raw text</button
+                  ><button class="icon" id="zoom" aria-label="Toggle zoom">
+                    <i data-i="zoom"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="viewer">
+                <canvas></canvas>
+                <pre hidden id="raw"></pre>
+              </div>
+            </div>
+            <div class="pane">
+              <div class="line">
+                <strong>Unicode</strong>
+                <div class="row">
+                  <button class="link" id="reset">Reset</button
+                  ><button class="link" id="ocr">
+                    <i data-i="scan"></i> OCR</button
+                  ><button id="copyPage" class="link">
+                    <i data-i="copy"></i><span data-ne="प्रतिलिपि">Copy</span>
+                  </button>
+                </div>
+              </div>
+              <textarea
+                id="edit"
+                aria-label="Edit Unicode page"
+                lang="ne"
+                spellcheck="false"
+              ></textarea>
+            </div>
+          </div>
+          <div class="line meta">
+            <span id="count"></span><span id="status"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span
+        >© 2026
+        <a href="https://chhatramani.com.np" target="_blank" rel="noopener"
+          >Chhatramani Yadav</a
+        ></span
+      >
+      <div>
+        <button data-open="story" data-ne="परियोजनाबारे">About LipiKhol</button
+        ><button data-open="privacy" data-ne="गोपनीयता">Privacy</button
+        ><button data-open="dev">Python API</button>
+      </div>
+    </footer>
+    <dialog id="story">
+      <h2>From the NyayaLM archive</h2>
+      <p>
+        While collecting government PDFs for NyayaLM, a small Nepali legal
+        language model, Chhatramani Yadav kept running into the same problem. A
+        reader could see नेपालको संविधान, but a text extractor saw
+        <code>g]kfnsf] ;+ljwfg</code>.
+      </p>
+      <p>
+        LipiKhol decodes the original font runs and keeps a record of the source
+        page. That means a reviewer can check a legal citation against the PDF
+        before it goes into a dataset.
+      </p>
+      <a href="https://github.com/chhatramani01/lipikhol"
+        >Explore the source on GitHub ↗</a
+      >
+    </dialog>
+    <dialog id="guide">
+      <h2>How it works</h2>
+      <h3>1. Open a document</h3>
+      <p>
+        Choose PDFs or paste text from a legacy font. The Rust engine reads the
+        font used for each section. For pasted text, choose the font manually.
+      </p>
+      <h3>2. Check the original</h3>
+      <p>
+        Review flagged pages, fix a font under Fonts, or run OCR on a scan.
+        Compare dates and amounts with the page image. Unflagged text can still
+        contain mistakes.
+      </p>
+      <h3>3. Export your work</h3>
+      <p>
+        Copy text or save your edits. JSON includes the source runs. JSONL keeps
+        a page per line. Use Print for a reflowed PDF.
+      </p>
+      <p>सक्कल कागजातसँग नाम, मिति, दफा र रकम मिलाएर मात्र प्रयोग गर्नुहोस्।</p>
+    </dialog>
+    <dialog id="privacy">
+      <h2>Private by design</h2>
+      <p>
+        Your browser downloads the converter, fonts and, when requested, OCR
+        models from this site. Document processing stays on your device. The app
+        has no analytics and never uploads your documents.
+      </p>
+      <p>
+        Edits live in this tab. Export them before closing or refreshing it.
+        Audit files contain the original extracted text, even when you edit or
+        remove a line.
+      </p>
+    </dialog>
+    <dialog id="dev">
+      <h2>Build with LipiKhol</h2>
+      <p>
+        Install the Python wheel in one command. The same compiled Rust engine
+        runs in Python and the browser.
+      </p>
+      <pre id="install">
+python -m pip install https://raw.githubusercontent.com/chhatramani01/lipikhol/main/wheels/lipikhol-0.1.0-py3-none-any.whl</pre>
+      <button class="link" id="copyInstall">Copy install command</button>
+      <pre>
+import lipikhol as lk
+
+print(lk.convert("g]kfn ;/sf/"))
+print(lk.text("notice.pdf"))
+
+for row in lk.corpus(["law.pdf"]):
+    print(row["page"], row["warnings"])</pre>
+      <a href="https://github.com/chhatramani01/lipikhol#python"
+        >Python and Rust documentation ↗</a
+      >
+    </dialog>
+    <dialog id="fonts">
+      <h2>Font inspector</h2>
+      <p>
+        Override a mapping across the document. Choose Keep to preserve
+        extracted text. Applying mappings resets edits in this file.
+      </p>
+      <div id="mappings"></div>
+      <button class="primary" id="apply">Apply mappings</button>
+    </dialog>
+    <dialog id="download">
+      <h2>Export document</h2>
+      <p>
+        All pages include your edits. Check highlighted warnings before using
+        the result.
+      </p>
+      <div id="formats"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <div id="print"></div>
+  </body>
+</html>

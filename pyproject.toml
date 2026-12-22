@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lipikhol"
+version = "0.1.0"
+description = "Convert legacy Nepali PDF font runs to Unicode with the LipiKhol Rust engine"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "licenses/*.txt"]
+authors = [{name = "Chhatramani Yadav"}]
+requires-python = ">=3.10"
+dependencies = ["wasmtime>=25"]
+
+[project.optional-dependencies]
+ocr = ["pypdfium2>=4.30", "Pillow>=10"]
+
+[project.scripts]
+lipikhol = "lipikhol:main"
+
+[project.urls]
+Source = "https://github.com/chhatramani01/lipikhol"
+
+[tool.setuptools]
+package-dir = {"" = "python"}
+packages = ["lipikhol"]
+
+[tool.setuptools.package-data]
+lipikhol = ["*.wasm", "py.typed"]

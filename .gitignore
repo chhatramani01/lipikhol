@@ -1,0 +1,15 @@
+/target/
+/node_modules/
+/dist/
+/build/
+/site/
+*.egg-info/
+__pycache__/
+*.pyc
+*.wasm
+.venv/
+.pytest_cache/
+
+/test-results/
+/playwright-report/
+/docs/*.png
