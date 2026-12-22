@@ -1,7 +1,7 @@
 <div align="center">
   <img src="web/logo.webp" width="94" alt="LipiKhol folded paper logo">
   <h1>LipiKhol · लिपिखोल</h1>
-  <p><strong>Recover searchable Nepali Unicode from legacy PDFs.</strong></p>
+  <p><strong>Recover searchable Nepali Unicode from PDFs, Word files, websites and scans.</strong></p>
   <p><a href="https://chhatramani01.github.io/lipikhol/">Open the converter</a> · <a href="#python">Python</a> · <a href="#rust">Rust</a> · <a href="docs/validation.md">Validation report</a> · <a href="docs/design.md">Design notes</a></p>
 </div>
 
@@ -11,16 +11,35 @@ One of the first obstacles in collecting government documents for **NyayaLM**, a
 
 LipiKhol decodes those keys by font, assembles syllables and keeps the original page, font runs and document fingerprint alongside the result. Reviewers can follow a training example back to the page where it appeared.
 
-**नेपालीमा** — पुराना नेपाली फन्टमा तयार गरिएका पीडीएफबाट युनिकोड पाठ निकाल्नुहोस्। फाइल तपाईंको उपकरणमै रहन्छ। कानुनी प्रयोगअघि नाम, दफा, मिति र रकम सक्कल कागजातसँग मिलाउनुहोस्।
+**नेपालीमा** — पुराना नेपाली फन्टमा लेखिएका सरकारी कागजात, समाचार, फोटो र पीडीएफबाट खोज्न र प्रतिलिपि बनाउन मिल्ने युनिकोड पाठ निकाल्नुहोस्। कानुनी प्रयोगअघि नाम, दफा, मिति र रकम सक्कल कागजातसँग मिलाउनुहोस्।
 
 ## Use the converter
 
-1. Choose PDFs or **Try a sample**. For copied text, choose **Paste text** and select the source font.
-2. Compare the original and Unicode side by side. Find a phrase, jump to a flagged page or inspect the raw character codes. Under **Fonts**, map a mislabeled resource to its real layout or choose **Keep**.
-3. Use **OCR** for an image-only page. Check the transcription and edit the right pane. Remapping a file discards its page edits.
-4. Export TXT, Markdown, page-level JSONL or an audit JSON with raw spans. Print creates a **reflowed** copy. Multiple documents can be downloaded together as a ZIP of JSONL files with a manifest.
+Open **[LipiKhol](https://chhatramani01.github.io/lipikhol/)** and try the two-page sample. Choose an input based on the original you have.
 
-The app fetches static assets, including optional OCR models, from its own host. Files and corrections stay in the current tab. Export before refreshing. The audit JSON retains the original text, including any content removed from the edited version.
+| Source | Start here | Check before export |
+| --- | --- | --- |
+| Government PDF or court decision | **Files** → select or drop PDFs | Compare the original, inspect font runs, correct mismatched fonts and search by Nepali or Romanized text |
+| Photo, screenshot or scanned PDF | Drop an image or use **OCR** | Rotate first if needed. **OCR blank pages** processes empty pages across the batch. Check numerals even at high confidence |
+| News, notice or public website | **Website** → paste a public URL | When browser access is blocked, paste the formatted article, save HTML, use the bookmark or use Python |
+| Word, slides or sheets | Drop DOC, DOCX, RTF, PPTX, XLSX, ODT, ODS or ODP | Review fonts, reading order, tables and numeric values |
+| Text or subtitles | TXT, CSV, TSV, MD, SRT or VTT | Preserve the original alongside the converted text |
+| Copied codes or broken UTF-8 | **Text tools** → choose a font or repair mode | Inspect code points, convert dates, type Romanized Nepali or generate Preeti codes |
+| Past review | **Library** → search or import audit JSON | Audit JSON restores text and runs. Saved browser copies also retain the source file |
+
+### Review, verify and export
+
+- Click a line of unedited Unicode to inspect its original codes. Choose **Fonts** to override a resource or keep it unchanged. Changing a mapping reruns extraction and discards edits after confirmation.
+- Highlight a phrase and use **Type Nepali** for a live Romanized replacement. **Review tools** can normalize spaces and digits, fix encoding, convert BS or AD dates, and safely preview a literal replacement.
+- **Page details** shows candidate dates, a suggested document category and the source fingerprint. These are review aids. Press **?** outside the editor for shortcuts.
+- Export editable Word, TXT, Markdown, page JSONL, full audit JSON, Preeti codes or a ZIP of multiple documents. Mark reviewed edits verified to export correction pairs. Translation can be exported alongside the original text.
+- **Searchable PDF** keeps a picture of each source page and adds an invisible text layer. Highlight positions are approximate. **Print** produces a reflowed copy of the edited text. Neither method preserves a digital signature. **Do not use the searchable PDF or audit file as a redaction tool.**
+
+### Privacy
+
+Conversion and OCR run on-device. **Save to library** stores a copy in this browser, including the original file and edits. Clearing site data can remove the library. Keep separate backups. URL imports contact the selected site, which may restrict browser access. A page loaded through JavaScript may require the capture bookmark.
+
+**Optional AI** can request proofreading, image transcription or translation from your chosen OpenAI-compatible or Anthropic endpoint. The browser asks before sending text, an image or a model-list request. The endpoint needs browser access and HTTPS or localhost. Keys stay in the dialog until it closes. Only use providers approved for the material. Verify every suggestion. There is no hosted model or default document upload.
 
 ![Original key codes beside the reviewed Unicode page](docs/review.webp)
 
@@ -31,7 +50,7 @@ The app fetches static assets, including optional OCR models, from its own host.
 Install the bundled wheel with Python 3.10+ on a platform supported by Wasmtime. This command installs the Rust engine and its runtime without a Rust compiler. The wheel is distributed through this repository.
 
 ```bash
-python -m pip install https://raw.githubusercontent.com/chhatramani01/lipikhol/main/wheels/lipikhol-0.1.0-py3-none-any.whl
+python -m pip install https://raw.githubusercontent.com/chhatramani01/lipikhol/main/wheels/lipikhol-0.2.0-py3-none-any.whl
 ```
 
 ```python
@@ -61,9 +80,39 @@ with open("pages.jsonl", "w", encoding="utf-8") as out:
         out.write(json.dumps(row, ensure_ascii=False) + "\n")
 ```
 
-Records preserve input order and page numbers. Review flags are heuristics. Keep documents and revisions together when splitting a dataset. A PDF hash identifies the exact bytes, so rescans and re-exports can have different hashes. This tool does no deduplication, anonymization or licensing checks.
+Records preserve input order and page numbers. Review flags are heuristics. Keep documents and revisions together when splitting a dataset. A PDF hash identifies the exact bytes, so rescans and re-exports can have different hashes. The corpus iterator preserves duplicate pages. Anonymization and source permissions remain the responsibility of the collector.
 
 For optional local scan recognition in Python, install `pypdfium2` and `Pillow` plus a system Tesseract installation with the `nep` and `eng` language packs. Run `lk.extract("scan.pdf", ocr=True)` or `lipikhol --ocr --jsonl scan.pdf`. This fallback only reads pages with empty text. Use one worker with OCR. The browser includes its own OCR assets and needs no system installation.
+
+### More inputs and local search
+
+```python
+import lipikhol as lk
+
+print(lk.text("notice.docx"))
+print(lk.text("article.html"))
+print(lk.text(b"g]kfn ;/sf/", filename="notes.txt"))
+print(lk.transform("२०८१/०४/१५", "BS"))     # 2024-07-30
+print(lk.transform("nepal sarkar", "Roman"))  # नेपाल सरकार
+print(lk.transform("नेपाल", "PreetiOut"))     # g]kfn
+
+report = lk.extract_url("https://daodang.moha.gov.np/post/sa-va-ga-ra-ha-l-sa-va-pa-ra-pa-ta-gara-tha-a-sha-yaka-para-na-na-va-thana-tatha-1")
+with lk.Archive("notices.db") as local:
+    local.add("DAO Dang forms", report)
+    for hit in local.search("निवेदन"):
+        print(hit["page"], hit["text"][:120])
+    local.export("verified-pairs.jsonl")
+```
+
+Index local files or trusted public HTTP(S) links with the Python CLI. Start an optional local review desk on [127.0.0.1](http://127.0.0.1:8721/) and press Ctrl+C to stop it. It reads an SQLite file with FTS5. Keep this personal review service on your own computer. The archive contains full original text. Re-indexing identical file bytes leaves your reviews intact.
+
+```bash
+lipikhol --archive notices.db notice.docx law.pdf
+lipikhol --serve notices.db
+lipikhol --jsonl --workers 2 notice.docx article.html > pages.jsonl
+```
+
+Use `lk.text("photo.jpg", ocr=True)` for images, including multi-frame TIFF in Python. To re-read every PDF page, even pages with a damaged text layer, use `ocr="all"` or `--ocr-all`. Install the same optional OCR dependencies described above. The Python and browser pipelines use the same Rust text engine. OCR runs separately in the respective Tesseract runtime.
 
 ## Rust
 
@@ -75,12 +124,12 @@ lipikhol = { git = "https://github.com/chhatramani01/lipikhol" }
 ```
 
 ```rust
-use lipikhol::{convert, extract, Font};
+use lipikhol::{convert, read, Font};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     assert_eq!(convert("sfof{no", Font::Preeti), "कार्यालय");
     let pdf = std::fs::read("notice.pdf")?;
-    for page in extract(&pdf)?.pages {
+    for page in read(&pdf, "notice.pdf", &Default::default())?.pages {
         println!("{}\n{}", page.number, page.text);
     }
     Ok(())
@@ -91,7 +140,7 @@ The native CLI and Python command both use the name `lipikhol`. From a checkout,
 
 ```bash
 cargo build --release --locked
-target/release/lipikhol web/example.pdf
+target/release/lipikhol web/example.pdf article.html notice.docx
 target/release/lipikhol --json notice.pdf > audit.json
 target/release/lipikhol --jsonl notices/*.pdf > corpus.jsonl
 target/release/lipikhol --map F1=Preeti notice.pdf
@@ -106,13 +155,17 @@ echo 'g]kfn ;/sf/' | target/release/lipikhol --text Preeti
 | Kantipur and Sagarmatha | Independent tables. Embedded family metadata can distinguish a Sagarmatha face named Himalli |
 | Himali | Fontasy Himali TT convention plus an experimental `Himali1993` layout for the older alphabetic encoding |
 | Kanchan | Dedicated table with selected distinct glyphs. Rare symbols need visual review |
-| PCS Nepali and Siddhi | Separate numeric and character mappings |
+| PCS Nepali and Siddhi | Distinct numeric conventions. Siddhi is experimental |
+| Himalaya, Everest / MtEverest | Alternate digit row |
+| Ganess, Rukmini, Kamana, Sapana, HimChuli, Ritu, Aalekh and Ananda Sansar | Keyboard variants with partial rare-character coverage |
 | Existing Unicode and other fonts | Preserve decoded text by default. Strong legacy clues can trigger a flagged Preeti inference on an unknown face |
 | Scans, outlines and broken character maps | Try local OCR. A blank or unreadable page can still produce no usable text |
 
+These 18 selections include related keyboard variants. Inference is intentionally conservative. Unlabelled or mixed content may need manual font selection. Romanization is a rule-based typing aid and reverse conversion is lossy. The article reader cannot bypass logins or run remote scripts. Office support extracts text and cached values, excluding macros, formulas without stored results and embedded image OCR. Convert scanned Office pages to images or PDF first. Older XLS and PPT need saving as XLSX and PPTX.
+
 The Rust reader supports horizontal text, inherited resources, simple and mapped CID fonts, common text-positioning operators and nested form XObjects. Dense tables, rotated pages, overlapping layers, multi-column layouts, same-font language switching and unusual font revisions can break reading order or character recovery. Password-protected files may need to be unlocked first. Use a trusted original to verify section numbers, spellings and dates.
 
-The input ceiling is 64 MiB and 1,500 pages per PDF. Browser batches are capped at 50 documents and 128 MiB in total. Large documents can still exceed available memory. See the [validation report](docs/validation.md) for results across 318 government PDF pages.
+Plain text, HTML, RTF and legacy DOC files are limited to 16 MiB. Office XML parts are capped at 16 MiB each and 48 MiB in total. The input ceiling is 64 MiB and 1,500 pages per PDF. Browser batches are capped at 50 documents and 128 MiB in total. Large documents can still exceed available memory. See the [validation report](docs/validation.md) for results across 318 government PDF pages.
 
 ## Build and test
 
@@ -136,4 +189,4 @@ Use Node 24, Python 3.10+ and a Bash shell. The build copies the same Rust WebAs
 
 **Chhatramani Yadav** · [chhatramani.com.np](https://chhatramani.com.np) · NyayaLM
 
-Inspired by [prasincs/akshar](https://github.com/prasincs/akshar). The starting character tables come from its MIT-licensed mapping data, credited there to npttf2utf and Global Policy. LipiKhol implements its own visual-order decoder, PDF extraction pipeline, browser interface and Python integration. See [attribution](NOTICE.md) and [MIT license](LICENSE).
+See the [attribution and specimen notes](NOTICE.md) and [MIT license](LICENSE).

@@ -947,3 +947,266 @@ dialog a {
     color: #444;
   }
 }
+
+.inset {
+  padding: 32px 40px 36px;
+  max-width: 880px;
+  margin: auto;
+}
+.inset p,
+.inset small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 10px 0 18px;
+}
+.inset .row input,
+.inset input[type="search"] {
+  width: 100%;
+  padding: 13px 16px;
+}
+#fetchPage {
+  flex-shrink: 0;
+}
+.clipbox {
+  margin-top: 24px;
+  padding: 22px 24px;
+  background: #f6f9ff;
+  border-radius: 12px;
+}
+.clipbox h3 {
+  font-size: 16px;
+}
+.clipbox p {
+  margin: 6px 0 14px;
+}
+.clipbox textarea,
+dialog textarea {
+  border: 1px solid #d4dbe8;
+  background: white;
+  padding: 12px;
+  border-radius: 9px;
+  margin: 0 0 16px;
+}
+#webStatus:empty {
+  display: none;
+}
+#shelf .line {
+  border-bottom: 1px solid var(--rule);
+  gap: 14px;
+  padding: 16px 0;
+  flex-wrap: wrap;
+}
+#shelf button:first-child {
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#shelf small {
+  margin: 0 auto 0 0;
+}
+.supported button {
+  font-size: 12px;
+  padding: 5px;
+}
+.rail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 0 0 17px;
+  padding: 2px;
+}
+.rail .link {
+  font-size: 13px;
+  gap: 5px;
+}
+.rail button:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}
+#raw {
+  margin: 0;
+  text-align: left;
+  min-height: 100%;
+  background: white;
+  line-height: 1.9;
+  font-family: var(--body);
+}
+mark {
+  background: #ffebaa;
+  border-radius: 3px;
+  padding: 2px;
+}
+#utility .switches {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 12px;
+  gap: 22px;
+}
+#utility .switches .link:not(.chosen) {
+  color: var(--muted);
+}
+#utility select,
+#utility input {
+  width: 100%;
+  margin-bottom: 10px;
+}
+#utility #feedback {
+  color: #81591f;
+  font-size: 13px;
+}
+#utility textarea {
+  background: #f6f9ff;
+}
+#formats .outline {
+  justify-content: flex-start;
+  padding: 12px 16px;
+}
+#formats {
+  gap: 8px;
+}
+#familyList {
+  color: var(--blue);
+  font-size: 16px;
+}
+#download {
+  width: min(570px, 94vw);
+}
+#keep {
+  font-weight: 600;
+}
+#typePanel .line {
+  gap: 8px;
+}
+#font {
+  max-width: 72%;
+}
+@media (max-width: 850px) {
+  .tabs {
+    gap: 19px;
+  }
+  .tabs button {
+    gap: 6px;
+  }
+  .local {
+    font-size: 12px;
+  }
+  .rail {
+    gap: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .tabs {
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 14px;
+  }
+  .tabs button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .inset {
+    padding: 22px 16px 54px;
+  }
+  .inset p {
+    font-size: 13px;
+  }
+  .clipbox {
+    padding: 14px;
+  }
+  .clipbox .line {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .inset .row input {
+    padding: 12px 9px;
+    font-size: 13px;
+  }
+  #typePanel > .line {
+    flex-wrap: wrap;
+  }
+  .rail {
+    gap: 12px 15px;
+  }
+  .rail button:last-child {
+    margin-left: 0;
+  }
+  #typePanel > .line .link {
+    font-size: 12px;
+  }
+  #formats {
+    gap: 7px;
+  }
+}
+@media (max-width: 500px) {
+  .tabs button svg {
+    display: none;
+  }
+  .tabs button {
+    font-size: 13px;
+  }
+  .tabs {
+    padding: 0 16px;
+  }
+  .supported {
+    flex-direction: column;
+  }
+  .supported div {
+    max-width: 350px;
+  }
+  .clipbox .line {
+    justify-content: flex-start;
+  }
+  .rail .link {
+    font-size: 12px;
+  }
+}
+@media (max-width: 355px) {
+  .tabs button {
+    font-size: 12px;
+  }
+  .tabs {
+    padding: 0 9px;
+  }
+}
+#ime {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  border: 1px solid #c4d4ed;
+  border-radius: 12px;
+  background: white;
+  margin-bottom: 12px;
+  padding: 12px;
+}
+#ime output {
+  flex: 1;
+  min-width: 100px;
+  font-size: 18px;
+  color: var(--blue);
+  overflow-wrap: anywhere;
+}
+#ime input {
+  max-width: 100%;
+}
+#dates,
+#translated {
+  white-space: pre-line;
+}
+#inspectText {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 16px;
+}
+#inspectText summary {
+  cursor: pointer;
+  color: var(--blue);
+}
+#inspectText p,
+#discover {
+  margin: 12px 0;
+}
+#info pre {
+  font-size: 13px;
+}

@@ -5,6 +5,7 @@ self.onmessage = async ({ data: { id, input, options } }) => {
     module ??= WebAssembly.compile(
       await (await fetch("./lipikhol.wasm")).arrayBuffer(),
     );
+    if (typeof input !== "string") options.filename = input.name;
     const bytes =
       typeof input === "string"
         ? new TextEncoder().encode(input)

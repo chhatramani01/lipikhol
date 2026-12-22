@@ -6,11 +6,12 @@ from functools import lru_cache
 from importlib.resources import files
 import json
 from pathlib import Path
-import subprocess
+from . import sources
+from .archive import Archive
 from typing import Iterable, Iterator, Any
 import wasmtime
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 Source = str | Path | bytes
 Report = dict[str, Any]
 
@@ -44,7 +45,7 @@ def _call(data: bytes, options: dict) -> Report:
         start = exports["result"](store)
         result = json.loads(memory.read(store, start, start + size))
     except wasmtime.Trap as error:
-        raise ValueError("The Rust engine stopped. Check PDF integrity and size.") from error
+        raise ValueError("The Rust engine stopped. Check document integrity and size.") from error
     finally:
         store.close()
     if "error" in result:
@@ -57,37 +58,42 @@ def convert(text: str, font: str = "Preeti") -> str:
     return _call(text.encode(), {"font": font})["text"]
 
 
-def extract(source: Source, *, overrides: dict[str, str] | None = None,
-            ocr: bool = False, lang: str = "nep+eng") -> Report:
-    """Extract text, original runs, coordinates, warnings and input SHA-256.
+def transform(text: str, mode: str) -> str:
+    """Use Roman, Repair, PreetiOut, BS (to AD) or AD (to BS)."""
+    return _call(text.encode(), {"font": mode})["text"]
 
-    Pass overrides={'F1':'Preeti'} for a known mislabelled font or 'keep'
-    to disable a match. With ocr=True, try Tesseract on empty pages only.
+
+def extract_url(url: str, *, timeout: int = 25, **options) -> Report:
+    """Fetch a public static article or file explicitly. Supply trusted URLs only."""
+    data, name = sources.download(url, timeout)
+    return extract(data, filename=name, **options)
+
+
+def extract(source: Source, *, overrides: dict[str, str] | None = None,
+            ocr: bool | str = False, lang: str = "nep+eng", filename: str = "") -> Report:
+    """Read a local document. Use filename= for raw text or HTML bytes.
+
+    Font overrides map source family names to a decoder or 'keep'. ocr=True
+    transcribes images and blank PDF pages. ocr='all' rescans all PDF pages.
     """
-    data = source if isinstance(source, bytes) else Path(source).read_bytes()
-    result = _call(data, {"overrides": overrides or {}})
-    if ocr and any(not p["text"] for p in result["pages"]):
-        import pypdfium2 as pdfium
-        from io import BytesIO
-        with pdfium.PdfDocument(data) as doc:
-            for page in result["pages"]:
-                if page["text"]:
-                    continue
-                handle = doc[page["number"] - 1]
-                width, height = handle.get_size()
-                bitmap = handle.render(scale=min(3.0, 3500 / max(width, height)))
-                buf = BytesIO()
-                bitmap.to_pil().save(buf, format="PNG")
-                bitmap.close()
-                handle.close()
-                process = subprocess.run(["tesseract", "stdin", "stdout", "-l", lang],
-                                         input=buf.getvalue(), capture_output=True, timeout=120,
-                                         check=True)
-                text = process.stdout.decode().strip()
-                if text:
-                    page["text"] = text
-                    page["ocr"] = lang
-                    page["warnings"] = ["OCR transcription. Verify names, dates and numbers."]
+    if ocr not in (True, False, "all"):
+        raise ValueError("ocr must be True, False or 'all'")
+    if isinstance(source, bytes):
+        data = source
+    else:
+        data = Path(source).read_bytes()
+        filename = filename or Path(source).name
+    if len(data) > 64 * 1024**2:
+        raise ValueError("Input exceeds 64 MiB")
+    image = (data.startswith((b"\x89PNG", b"\xff\xd8\xff", b"II*\x00", b"MM\x00*",
+                              b"BM", b"GIF87a", b"GIF89a")) or data[8:12] == b"WEBP")
+    if image:
+        if not ocr:
+            raise ValueError("Use ocr=True for image files")
+        return sources.scan(data, lang)
+    result = _call(data, {"filename": filename, "overrides": overrides or {}})
+    if ocr and (data.startswith(b"%PDF") or filename.lower().endswith(".pdf")):
+        sources.scan_pdf(data, result, lang, ocr == "all")
     return result
 
 
@@ -107,6 +113,8 @@ def corpus(paths: Iterable[str | Path], *, workers: int = 1, **options) -> Itera
         raise ValueError("For PDFium OCR, use workers=1")
     _engine()
     def parse(path):
+        if str(path).startswith(("https://", "http://")):
+            return str(path).split("?")[0], extract_url(str(path), **options)
         return Path(path).name, extract(path, **options)
     # Keep at most 'workers' reports in memory even on pre-3.14 Python.
     from itertools import islice
@@ -122,14 +130,33 @@ def corpus(paths: Iterable[str | Path], *, workers: int = 1, **options) -> Itera
 def main() -> None:
     """Command-line interface installed with the wheel."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", nargs="+", type=Path)
+    parser.add_argument("files", nargs="*")
     parser.add_argument("--jsonl", action="store_true")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--ocr", action="store_true")
     parser.add_argument("--map", action="append", default=[], metavar="F1=Preeti")
+    parser.add_argument("--lang", default="nep+eng")
+    parser.add_argument("--ocr-all", action="store_true")
+    parser.add_argument("--archive", help="Save indexed results to a local SQLite file")
+    parser.add_argument("--serve", metavar="DB", help="Open an archive on 127.0.0.1")
+    parser.add_argument("--port", type=int, default=8721)
     args = parser.parse_args()
+    if args.serve:
+        from .server import serve
+        serve(args.serve, args.port)
+        return
+    if not args.files:
+        parser.error("Supply documents or --serve DB")
+    if args.archive:
+        with Archive(args.archive) as index:
+            for source in args.files:
+                parse = extract_url if source.startswith(("http://", "https://")) else extract
+                doc = parse(source, ocr="all" if args.ocr_all else args.ocr, lang=args.lang,
+                            overrides=dict(v.split("=", 1) for v in args.map))
+                index.add(source.split("?")[0], doc)
+        return
     import sys
-    for row in corpus(args.files, workers=args.workers, ocr=args.ocr,
+    for row in corpus(args.files, workers=args.workers, ocr="all" if args.ocr_all else args.ocr, lang=args.lang,
                       overrides=dict(v.split("=", 1) for v in args.map)):
         if args.jsonl:
             print(json.dumps(row, ensure_ascii=False))

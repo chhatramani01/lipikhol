@@ -1,4 +1,4 @@
-use lipikhol::{Font, convert, extract_with};
+use lipikhol::{read, transform};
 use std::{
     collections::BTreeMap,
     env, fs,
@@ -13,7 +13,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         match arg.as_str() {
             "--help" | "-h" => {
                 println!(
-                    "lipikhol [--json | --jsonl] [--map F1=Preeti] file.pdf ...\nlipikhol --text Preeti < input.txt"
+                    "lipikhol [--json | --jsonl] [--map F1=Preeti] file.pdf article.html paper.docx ...\nlipikhol --text Preeti < input.txt"
                 );
                 return Ok(());
             }
@@ -25,27 +25,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 map.insert(k.to_owned(), v.to_owned());
             }
             "--text" => {
-                let font = args
-                    .next()
-                    .and_then(|s| Font::identify(&s))
-                    .ok_or("Provide a known font")?;
+                let font = args.next().ok_or("Provide a known font")?;
                 let mut input = String::new();
                 io::stdin().read_to_string(&mut input)?;
-                print!("{}", convert(&input, font));
+                print!("{}", transform(&input, &font)?);
                 return Ok(());
             }
             _ => files.push(arg),
         }
     }
     if files.is_empty() {
-        return Err("Provide one or more PDF files. See --help".into());
+        return Err("Provide one or more files. See --help".into());
     }
     let mut out = io::BufWriter::new(io::stdout().lock());
     let mut failed = false;
     for path in files {
         let report = match fs::read(&path)
             .map_err(|e| e.to_string())
-            .and_then(|bytes| extract_with(&bytes, &map))
+            .and_then(|bytes| read(&bytes, &path, &map))
         {
             Ok(r) => r,
             Err(e) => {

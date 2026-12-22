@@ -42,7 +42,7 @@ fn recognition_and_preservation() {
         Font::identify("KLGDFT+Fontasy_Himali_TT"),
         Some(Font::Himali)
     );
-    assert_eq!(Font::identify("Himalaya"), None);
+    assert_eq!(Font::identify("Himalaya"), Some(Font::Himalaya));
     assert_eq!(Font::identify("Sans"), None);
     assert_eq!(Font::identify("Kantipur-Bold"), Some(Font::Kantipur));
     assert_eq!(

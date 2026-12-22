@@ -27,5 +27,44 @@ class LipiKholTests(unittest.TestCase):
     def test_bad_document(self):
         with self.assertRaisesRegex(ValueError,"PDF"):
             lk.extract(b"not a document")
+    def test_tools(self):
+        self.assertEqual(lk.transform("samjhauta", "Roman"), "सम्झौता")
+        self.assertEqual(lk.transform("२०८१/०४/१५", "BS"), "2024-07-30")
+        self.assertEqual(lk.transform("2024-07-30", "AD"), "2081-04-15")
+        self.assertEqual(lk.transform("नेपाल सरकार","PreetiOut"),"g]kfn ;/sf/")
+        self.assertEqual(lk.convert("2074","Mt Everest"),"२०७४")
+        self.assertEqual(lk.transform("नेपाल".encode().decode("latin1"),"Repair"),"नेपाल")
+
+    def test_archive(self):
+        doc = lk.extract(pdf)
+        sha = doc["sha256"]
+        with lk.Archive(":memory:") as db:
+            db.add("Example", doc)
+            self.assertTrue(db.search("नेपाल"))
+            db.verify(sha, 1, "सच्याएको")
+            db.add("Duplicate", doc)
+            self.assertEqual(len(db.search("सच्याएको")), 1)
+            self.assertEqual(list(db.pairs())[0]["output"], "सच्याएको")
+            db.remove(sha)
+            self.assertEqual(db.search("सच्याएको"), [])
+
+    def test_web(self):
+        from unittest.mock import patch
+        data=b'<script>alert(1)</script><article><p class="Preeti">g]kfn</p></article>'
+        with patch("lipikhol.sources.download",return_value=(data,"article.html")):
+            self.assertEqual(lk.extract_url("https://example.org")["pages"][0]["text"],"नेपाल")
+        for url in ("file:///etc", "http://localhost/", "http://127.0.0.1"):
+            with self.assertRaises(ValueError):
+                lk.extract_url(url)
+
+    def test_text_and_docx(self):
+        import io
+        import zipfile
+        self.assertEqual(lk.text(b"News g]kfn,2024",filename="notes.csv"), "News नेपाल,2024")
+        buf=io.BytesIO()
+        with zipfile.ZipFile(buf,"w") as archive:
+            archive.writestr("word/document.xml",'<p><r><rPr><rFonts ascii="Preeti"/></rPr><t>g]kfn</t></r></p>')
+        self.assertEqual(lk.text(buf.getvalue()),"नेपाल")
+
 if __name__=="__main__":
     unittest.main()

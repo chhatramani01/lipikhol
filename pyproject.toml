@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lipikhol"
-version = "0.1.0"
-description = "Convert legacy Nepali PDF font runs to Unicode with the LipiKhol Rust engine"
+version = "0.2.0"
+description = "Recover Nepali Unicode from PDFs, Office documents, text and websites with the LipiKhol Rust engine"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "licenses/*.txt"]

@@ -7,3 +7,5 @@ Run the [build and test steps](README.md#build-and-test). The optional OCR brows
 Regenerate the synthetic PDF with `python scripts/sample.py` using ReportLab and pypdf. No proprietary fonts are required.
 
 Before releasing, update versions and the wheel URLs, rerun `npm run build` to refresh the bundled Wasm, and build the new wheel using `python -m pip wheel --no-deps . -w wheels`. Verify it in a clean virtual environment. Never replace an existing version with different bytes. A release must retain the upstream mapping notices.
+
+Run **python scripts/licenses.py** with the locked Rust dependencies available when updating the dependency graph. Refresh the license bundle before building the site and wheel. Validate font changes against more than a single keyboard row. For the extended browser suite set **IMAGE_TEST** to a readable Nepali PNG or JPEG.

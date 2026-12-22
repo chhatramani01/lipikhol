@@ -6,13 +6,18 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <title>LipiKhol — Nepali PDF to Unicode</title>
+    <title>
+      LipiKhol — Nepali documents to Unicode · PDF, Word, websites and OCR
+    </title>
     <meta
       name="description"
       content="Recover Unicode from Preeti, Kantipur, Himali, Sagarmatha, Kanchan and PCS Nepali documents. Review scans and export text locally in your browser."
     />
     <meta name="theme-color" content="#faf9f6" />
-    <meta property="og:title" content="LipiKhol — Nepali PDF to Unicode" />
+    <meta
+      property="og:title"
+      content="LipiKhol — Nepali documents to Unicode · PDF, Word, websites and OCR"
+    />
     <meta
       property="og:image"
       content="https://chhatramani01.github.io/lipikhol/preview.webp"
@@ -57,24 +62,28 @@
             <div class="eyebrow">
               <b></b><span data-ne="न्यायएलएम परियोजना">A NyayaLM project</span>
             </div>
-            <h1 id="title">Nepali PDFs to<br /><em>Unicode text.</em></h1>
+            <h1 id="title">Nepali text,<br /><em>made readable.</em></h1>
             <p
               data-ne="पुराना नेपाली फन्टमा लेखिएका कागजातलाई खोज्न, प्रतिलिपि बनाउन र सच्याउन मिल्ने पाठमा बदल्नुहोस्।"
             >
-              Turn legacy Nepali documents into text you can search, copy and
-              edit.
+              Recover searchable Unicode from government records, news articles
+              and scans.
             </p>
           </div>
         </div>
         <div class="card">
           <div class="tabs">
             <button class="selected" id="pdfTab" aria-pressed="true">
-              <i data-i="pdf"></i
-              ><span data-ne="पीडीएफ फाइल">PDF files</span></button
+              <i data-i="pdf"></i><span data-ne="फाइल">Files</span></button
             ><button id="textTab" aria-pressed="false">
-              <i data-i="type"></i
-              ><span data-ne="पाठ टाँस्नुहोस्">Paste text</span></button
-            ><span class="local"
+              <i data-i="type"></i><span data-ne="पाठ">Text tools</span></button
+            ><button id="webTab" aria-pressed="false">
+              <i data-i="globe"></i><span data-ne="वेबसाइट">Website</span>
+            </button>
+            <button id="libTab" aria-pressed="false">
+              <i data-i="library"></i><span data-ne="सङ्ग्रह">Library</span>
+            </button>
+            <span class="local"
               ><i data-i="shield"></i
               ><span data-ne="तपाईंको उपकरणमै"
                 >Processed on this device</span
@@ -86,9 +95,9 @@
               <div class="papers" aria-hidden="true">
                 <span></span><span></span><span><i data-i="up"></i></span>
               </div>
-              <h2 data-ne="पीडीएफ यहाँ छोड्नुहोस्">Drop your PDFs here</h2>
-              <p data-ne="एक वा धेरै फाइल · प्रति फाइल ६४ MiB सम्म">
-                One or more files · Up to 64 MiB each
+              <h2 data-ne="कागजात यहाँ छोड्नुहोस्">Drop your files here</h2>
+              <p data-ne="पीडीएफ, वर्ड, फोटो, तालिका, एचटीएमएल र पाठ">
+                PDF, Word, images, spreadsheets, slides, HTML &amp; text
               </p>
               <div class="actions">
                 <button class="primary" id="browse">
@@ -105,15 +114,74 @@
               <div>
                 <span>Preeti</span><span>Kantipur</span><span>Himali</span
                 ><span>Sagarmatha</span><span>Kanchan</span
-                ><span>PCS Nepali</span><span>Siddhi</span>
+                ><span>PCS Nepali</span
+                ><button data-open="coverage" class="link">+ 12 more</button>
               </div>
             </div>
           </div>
+          <section id="webPanel" class="inset" hidden>
+            <h2 data-ne="वेबसाइटबाट पढ्नुहोस्">Read a web page</h2>
+            <p>
+              Open a public government notice, news article or document link.
+              The request goes directly to that website.
+            </p>
+            <form id="fetchForm" class="row">
+              <input
+                id="url"
+                type="url"
+                required
+                aria-label="Website address"
+                placeholder="https://…"
+              /><button id="fetchPage" class="primary" data-ne="खोल्नुहोस्">
+                Open URL
+              </button>
+            </form>
+            <p id="webStatus" role="status"></p>
+            <div class="clipbox">
+              <h3>Site blocks direct access?</h3>
+              <p>
+                Copy the article on its website and paste it below, or open a
+                saved .html file in Files. Formatted paste keeps available font
+                information.
+              </p>
+              <textarea
+                id="clip"
+                rows="3"
+                aria-label="Paste web article"
+                placeholder="Paste a copied article or HTML source…"
+              ></textarea>
+              <div class="line">
+                <button class="link" data-open="capture">
+                  Capture with a bookmark</button
+                ><button id="readClip" class="outline">
+                  Read pasted article <i data-i="right"></i>
+                </button>
+              </div>
+            </div>
+          </section>
+          <section id="libPanel" class="inset" hidden>
+            <div class="line">
+              <h2 data-ne="मेरो सङ्ग्रह">Local library</h2>
+              <button class="link" id="resumeImport">Import review</button
+              ><input id="resumePicker" type="file" accept=".json" hidden />
+            </div>
+            <p>
+              Save a document during review to keep a copy in this browser.
+              Search by name, Nepali text or Romanized Nepali.
+            </p>
+            <input
+              type="search"
+              id="libQ"
+              placeholder="Search your library"
+              aria-label="Search library"
+            />
+            <div id="shelf"></div>
+          </section>
           <div id="typePanel" hidden>
             <div class="typegrid">
               <label
                 ><span class="line"
-                  ><span data-ne="पुरानो फन्ट">Legacy text</span
+                  ><span data-ne="स्रोत">Input</span
                   ><select id="font" aria-label="Source font"></select></span
                 ><textarea
                   id="source"
@@ -124,7 +192,7 @@
               </label>
               <label
                 ><span class="line"
-                  >Unicode
+                  ><span id="outLabel">Unicode</span>
                   <button id="copyText" class="link">
                     <i data-i="copy"></i><span data-ne="प्रतिलिपि">Copy</span>
                   </button></span
@@ -137,9 +205,15 @@
                 ></textarea>
               </label>
             </div>
+            <details id="inspectText">
+              <summary>Character inspector</summary>
+              <p id="lint"></p>
+              <pre id="scalars"></pre>
+            </details>
             <div class="line">
               <button class="link" id="fill" data-ne="उदाहरण राख्नुहोस्">
                 Fill example</button
+              ><button class="link" id="toReview">Review &amp; export</button
               ><button class="link" id="clear" data-ne="मेटाउनुहोस्">Clear</button>
             </div>
           </div>
@@ -148,7 +222,7 @@
       <input
         type="file"
         multiple
-        accept=".pdf,application/pdf"
+        accept=".pdf,.docx,.doc,.rtf,.odt,.odp,.ods,.xlsx,.pptx,.html,.htm,.xhtml,.txt,.csv,.tsv,.md,.srt,.vtt,.png,.jpg,.jpeg,.webp,.bmp,.gif"
         id="picker"
         hidden
       />
@@ -197,7 +271,7 @@
               <input
                 id="query"
                 type="search"
-                placeholder="Find in document"
+                placeholder="Nepali or Roman…"
                 aria-label="Search document"
               /><button class="outline" id="find" aria-label="Next result">
                 <i data-i="search"></i>
@@ -208,11 +282,40 @@
               <i data-i="type"></i> Fonts
             </button>
           </div>
+          <div class="rail">
+            <button class="link" id="keep">
+              <i data-i="library"></i>Save to library
+            </button>
+            <button class="link" id="checked">Mark verified</button>
+            <button class="link" id="scanBatch">
+              <i data-i="scan"></i>OCR blank pages
+            </button>
+            <button class="link" id="rotate">Rotate</button>
+            <button class="link" id="utilities">Review tools</button>
+            <button class="link" id="imeButton">Type Nepali</button>
+            <button class="link" id="details">Page details</button>
+            <button
+              class="link"
+              data-open="keys"
+              aria-label="Keyboard shortcuts"
+            >
+              Shortcuts
+            </button>
+          </div>
           <div id="alerts" hidden></div>
+          <div id="ime" hidden>
+            <input
+              id="roman"
+              placeholder="Type in Roman letters"
+              aria-label="Roman input"
+            /><output id="phonetic" lang="ne"></output
+            ><button id="insert" class="outline">Insert</button
+            ><button class="link" id="hideIme">Close</button>
+          </div>
           <div class="spread">
             <div class="pane">
               <div class="line">
-                <strong data-ne="मूल पीडीएफ">Original PDF</strong>
+                <strong data-ne="मूल प्रति">Original</strong>
                 <div class="row">
                   <button class="link" id="rawBtn">Raw text</button
                   ><button class="icon" id="zoom" aria-label="Toggle zoom">
@@ -264,6 +367,146 @@
         ><button data-open="dev">Python API</button>
       </div>
     </footer>
+    <dialog id="coverage">
+      <h2>Font coverage</h2>
+      <p id="familyList"></p>
+      <p>
+        Some fonts share a keyboard layout. Variants can disagree on digits and
+        rare characters. Select Fonts in review to override a family or preserve
+        the original.
+      </p>
+      <h3>File limits</h3>
+      <p>
+        50 files per batch, 128 MiB total, 64 MiB per file. Text, RTF and old
+        Word files are limited to 16 MiB. Use OCR for photos and image-only
+        PDFs. Tables and document layouts may need manual review.
+      </p>
+    </dialog>
+    <dialog id="capture">
+      <h2>Capture a web article</h2>
+      <p>
+        On a desktop browser, drag this link to the bookmarks bar. On the
+        article page, select the relevant text or leave the article unselected.
+        Click the bookmark to download a local HTML copy with font names.
+      </p>
+      <a id="bookmark" class="outline" draggable="true">Save for LipiKhol</a>
+      <p>
+        Open the downloaded file in Files. This shortcut runs locally on the
+        open page. Some browsers and websites disable bookmarks that run
+        scripts.
+      </p>
+    </dialog>
+    <dialog id="info">
+      <h2>Page details</h2>
+      <h3 id="category"></h3>
+      <p id="quality"></p>
+      <h3>Dates to check</h3>
+      <p id="dates"></p>
+      <h3>Source SHA-256</h3>
+      <pre id="checksum"></pre>
+      <h3>Translation</h3>
+      <p id="translated"></p>
+    </dialog>
+    <dialog id="keys">
+      <h2>Keyboard shortcuts</h2>
+      <p>Use these outside text fields.</p>
+      <pre>
+J / K     Next / previous page
+H / L     Previous / next document
+/         Search in the document
+I         Edit the page
+A         Type Nepali from Roman letters
+N         Next search match
+V         Toggle verified
+S         Save to library
+?         Show this guide</pre>
+      <p>
+        Click in the Unicode text to locate the matching raw line before
+        editing. Press Esc to leave the editor.
+      </p>
+    </dialog>
+    <dialog id="utility">
+      <h2>Review tools</h2>
+      <div class="row switches">
+        <button class="link" id="localTools">Local tools</button
+        ><button class="link" id="aiTools">Optional AI</button>
+      </div>
+      <section id="localBox">
+        <p>
+          Select text in the editor first, or use the entire page. Check the
+          preview before applying any change.
+        </p>
+        <select id="operation" aria-label="Review operation">
+          <option value="Repair">Repair damaged UTF-8</option>
+          <option value="Roman">Romanized Nepali → Unicode</option>
+          <option value="BS">BS date → AD</option>
+          <option value="AD">AD date → BS</option>
+          <option value="digits">Nepali → Latin digits</option>
+          <option value="devdigits">Latin → Nepali digits</option>
+          <option value="spaces">Clean extra spaces</option>
+          <option value="lines">Remove repeated lines</option>
+          <option value="replace">Find and replace</option>
+        </select>
+        <div id="replacements" hidden>
+          <input
+            id="from"
+            placeholder="Find exact text"
+            aria-label="Find exact text"
+          /><input
+            id="into"
+            placeholder="Replacement"
+            aria-label="Replacement"
+          />
+        </div>
+        <button id="previewOp" class="outline">Preview</button>
+      </section>
+      <section id="aiBox" hidden>
+        <p>
+          Optional. A request sends your selection or an image of this page to
+          the provider you choose. Use only with documents you have permission
+          to share. Keys are held in this dialog until it closes. Your endpoint
+          must allow browser access.
+        </p>
+        <datalist id="models"></datalist
+        ><button class="link" id="discover">List models from endpoint</button
+        ><select id="provider" aria-label="Provider protocol">
+          <option>OpenAI compatible</option>
+          <option>Anthropic</option>
+        </select>
+        <input
+          id="endpoint"
+          type="url"
+          placeholder="https://…/v1/chat/completions"
+          aria-label="Endpoint"
+        />
+        <input
+          list="models"
+          id="model"
+          placeholder="Model name"
+          aria-label="Model name"
+        />
+        <input
+          id="token"
+          type="password"
+          placeholder="API key if required"
+          aria-label="API key"
+          autocomplete="off"
+        />
+        <select id="purpose" aria-label="AI task">
+          <option value="clean">Suggest transcription corrections</option>
+          <option value="translate">Translate to English</option>
+          <option value="nepali">Translate to Nepali</option>
+          <option value="vision">Transcribe original image</option>
+        </select>
+        <button class="outline" id="sendAi">Send to endpoint</button>
+      </section>
+      <p id="feedback" role="status"></p>
+      <textarea id="suggestion" rows="6" aria-label="Preview"></textarea>
+      <div class="line">
+        <button id="copySuggestion" class="link">Copy result</button
+        ><button class="primary" id="accept">Apply</button>
+      </div>
+    </dialog>
     <dialog id="story">
       <h2>From the NyayaLM archive</h2>
       <p>
@@ -285,7 +528,7 @@
       <h2>How it works</h2>
       <h3>1. Open a document</h3>
       <p>
-        Choose PDFs or paste text from a legacy font. The Rust engine reads the
+        Open PDFs, Office files, photos or web pages. The Rust engine reads the
         font used for each section. For pasted text, choose the font manually.
       </p>
       <h3>2. Check the original</h3>
@@ -305,23 +548,31 @@
       <h2>Private by design</h2>
       <p>
         Your browser downloads the converter, fonts and, when requested, OCR
-        models from this site. Document processing stays on your device. The app
-        has no analytics and never uploads your documents.
+        models from this site. Conversion and OCR run on your device. Opening a
+        URL contacts the site you specify. Optional AI requests send only the
+        displayed text or page image to the endpoint you choose. No analytics.
       </p>
       <p>
-        Edits live in this tab. Export them before closing or refreshing it.
-        Audit files contain the original extracted text, even when you edit or
-        remove a line.
+        Save to Library stores a copy of your file and edits in this browser
+        until you delete it or clear site data. Unsaved edits live only in this
+        tab. Audit files contain the original extracted text, even when you edit
+        or remove a line.
       </p>
     </dialog>
     <dialog id="dev">
       <h2>Build with LipiKhol</h2>
       <p>
+        In browsers with WebMCP support, enable a text conversion tool for the
+        current tab. It only receives supplied text and cannot read your open
+        documents.
+      </p>
+      <button id="mcp" class="outline">Enable text tool</button>
+      <p>
         Install the Python wheel in one command. The same compiled Rust engine
         runs in Python and the browser.
       </p>
       <pre id="install">
-python -m pip install https://raw.githubusercontent.com/chhatramani01/lipikhol/main/wheels/lipikhol-0.1.0-py3-none-any.whl</pre>
+python -m pip install https://raw.githubusercontent.com/chhatramani01/lipikhol/main/wheels/lipikhol-0.2.0-py3-none-any.whl</pre>
       <button class="link" id="copyInstall">Copy install command</button>
       <pre>
 import lipikhol as lk

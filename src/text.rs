@@ -1,4 +1,4 @@
-//! A visual-order decoder. Limit reordering to a single akshara. In
+//! A visual-order decoder. Limit reordering to a single syllable. In
 //! particular, a pre-base i is owned by the entire following conjunct.
 use serde::Serialize;
 use std::{collections::HashMap, sync::LazyLock};
@@ -14,6 +14,16 @@ pub enum Font {
     PCS,
     Siddhi,
     Himali1993,
+    Himalaya,
+    Everest,
+    Ganess,
+    Rukmini,
+    Kamana,
+    Sapana,
+    Himchuli,
+    Ritu,
+    Aalekh,
+    AnandaSansar,
 }
 
 impl Font {
@@ -25,6 +35,36 @@ impl Font {
             .filter(char::is_ascii_alphanumeric)
             .map(|c| c.to_ascii_lowercase())
             .collect();
+        if s.starts_with("himalaya") {
+            return Some(Self::Himalaya);
+        }
+        if s.starts_with("everest") || s.starts_with("mteverest") {
+            return Some(Self::Everest);
+        }
+        if s.starts_with("ganess") {
+            return Some(Self::Ganess);
+        }
+        if s.starts_with("rukmini") {
+            return Some(Self::Rukmini);
+        }
+        if s.starts_with("kamana") {
+            return Some(Self::Kamana);
+        }
+        if s.starts_with("sapana") {
+            return Some(Self::Sapana);
+        }
+        if s.starts_with("himchuli") {
+            return Some(Self::Himchuli);
+        }
+        if s.starts_with("ritu") {
+            return Some(Self::Ritu);
+        }
+        if s.starts_with("aalekh") {
+            return Some(Self::Aalekh);
+        }
+        if s.starts_with("anandasansar") {
+            return Some(Self::AnandaSansar);
+        }
         Some(
             if ["preeti", "priti", "himalli", "himalb"]
                 .iter()
@@ -59,21 +99,30 @@ struct Map {
     other: HashMap<char, &'static str>,
 }
 static MAPS: LazyLock<Vec<Map>> = LazyLock::new(|| {
-    let mut tables: HashMap<&str, HashMap<char, &str>> =
-        serde_json::from_str(include_str!("fonts.json")).unwrap();
+    use Font::*;
     [
-        "Preeti",
-        "Kantipur",
-        "Himali",
-        "Sagarmatha",
-        "Kanchan",
-        "PCS",
-        "Siddhi",
-        "Himali1993",
+        Preeti,
+        Kantipur,
+        Himali,
+        Sagarmatha,
+        Kanchan,
+        PCS,
+        Siddhi,
+        Himali1993,
+        Himalaya,
+        Everest,
+        Ganess,
+        Rukmini,
+        Kamana,
+        Sapana,
+        Himchuli,
+        Ritu,
+        Aalekh,
+        AnandaSansar,
     ]
     .into_iter()
-    .map(|name| {
-        let mut other = tables.remove(name).unwrap();
+    .map(|font| {
+        let mut other = crate::layouts::layout(font);
         let ascii = std::array::from_fn(|i| other.remove(&(i as u8 as char)));
         Map { ascii, other }
     })
