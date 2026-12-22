@@ -1,2 +1,4 @@
 include Cargo.toml Cargo.lock .cargo/config.toml
 recursive-include src *.rs *.json
+include models/lekha.bin
+include models/README.md

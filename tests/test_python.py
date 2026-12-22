@@ -35,6 +35,17 @@ class LipiKholTests(unittest.TestCase):
         self.assertEqual(lk.convert("2074","Mt Everest"),"२०७४")
         self.assertEqual(lk.transform("नेपाल".encode().decode("latin1"),"Repair"),"नेपाल")
 
+    def test_lekha(self):
+        pixels = Path(__file__).with_name("public.gray").read_bytes()
+        result = lk.recognize(pixels, 160, 41)
+        self.assertEqual(result["text"], "सार्वजनिक")
+        self.assertEqual(result["words"][0]["bbox"], [2, 2, 156, 37])
+        self.assertFalse(lk.recognize(bytes([255]) * 64, 8, 8)["words"])
+        with self.assertRaisesRegex(ValueError, "grayscale"):
+            lk.recognize(pixels[:-1], 160, 41)
+        with self.assertRaises(ValueError):
+            lk.extract(pdf, engine="bad")
+
     def test_archive(self):
         doc = lk.extract(pdf)
         sha = doc["sha256"]

@@ -11,7 +11,7 @@ from .archive import Archive
 from typing import Iterable, Iterator, Any
 import wasmtime
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 Source = str | Path | bytes
 Report = dict[str, Any]
 
@@ -63,6 +63,11 @@ def transform(text: str, mode: str) -> str:
     return _call(text.encode(), {"font": mode})["text"]
 
 
+def recognize(pixels: bytes, width: int, height: int) -> Report:
+    """Lekha OCR on a tightly packed 8-bit grayscale scan. □ means unknown."""
+    return _call(pixels, {"scan": [width, height]})
+
+
 def extract_url(url: str, *, timeout: int = 25, **options) -> Report:
     """Fetch a public static article or file explicitly. Supply trusted URLs only."""
     data, name = sources.download(url, timeout)
@@ -70,12 +75,14 @@ def extract_url(url: str, *, timeout: int = 25, **options) -> Report:
 
 
 def extract(source: Source, *, overrides: dict[str, str] | None = None,
-            ocr: bool | str = False, lang: str = "nep+eng", filename: str = "") -> Report:
+            ocr: bool | str = False, lang: str = "nep+eng", engine: str = "tesseract", filename: str = "") -> Report:
     """Read a local document. Use filename= for raw text or HTML bytes.
 
     Font overrides map source family names to a decoder or 'keep'. ocr=True
     transcribes images and blank PDF pages. ocr='all' rescans all PDF pages.
     """
+    if engine not in {"tesseract", "lekha"}:
+        raise ValueError("Choose lekha or tesseract")
     if ocr not in (True, False, "all"):
         raise ValueError("ocr must be True, False or 'all'")
     if isinstance(source, bytes):
@@ -90,10 +97,10 @@ def extract(source: Source, *, overrides: dict[str, str] | None = None,
     if image:
         if not ocr:
             raise ValueError("Use ocr=True for image files")
-        return sources.scan(data, lang)
+        return sources.scan(data, lang, engine)
     result = _call(data, {"filename": filename, "overrides": overrides or {}})
     if ocr and (data.startswith(b"%PDF") or filename.lower().endswith(".pdf")):
-        sources.scan_pdf(data, result, lang, ocr == "all")
+        sources.scan_pdf(data, result, lang, ocr == "all", engine)
     return result
 
 
@@ -135,6 +142,7 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--ocr", action="store_true")
     parser.add_argument("--map", action="append", default=[], metavar="F1=Preeti")
+    parser.add_argument("--engine", choices=("lekha", "tesseract"), default="tesseract")
     parser.add_argument("--lang", default="nep+eng")
     parser.add_argument("--ocr-all", action="store_true")
     parser.add_argument("--archive", help="Save indexed results to a local SQLite file")
@@ -151,12 +159,12 @@ def main() -> None:
         with Archive(args.archive) as index:
             for source in args.files:
                 parse = extract_url if source.startswith(("http://", "https://")) else extract
-                doc = parse(source, ocr="all" if args.ocr_all else args.ocr, lang=args.lang,
+                doc = parse(source, ocr="all" if args.ocr_all else args.ocr, lang=args.lang, engine=args.engine,
                             overrides=dict(v.split("=", 1) for v in args.map))
                 index.add(source.split("?")[0], doc)
         return
     import sys
-    for row in corpus(args.files, workers=args.workers, ocr="all" if args.ocr_all else args.ocr, lang=args.lang,
+    for row in corpus(args.files, workers=args.workers, ocr="all" if args.ocr_all else args.ocr, lang=args.lang, engine=args.engine,
                       overrides=dict(v.split("=", 1) for v in args.map)):
         if args.jsonl:
             print(json.dumps(row, ensure_ascii=False))

@@ -38,7 +38,7 @@ class _Redirects(HTTPRedirectHandler):
 
 
 def download(url, timeout):
-    request = Request(_public(url), headers={"User-Agent": "LipiKhol/0.2 (document reader)"})
+    request = Request(_public(url), headers={"User-Agent": "LipiKhol/0.3 (document reader)"})
     with build_opener(_Redirects()).open(request, timeout=timeout) as response:
         data = response.read(64 * 1024**2 + 1)
         if len(data) > 64 * 1024**2:
@@ -68,7 +68,21 @@ def _recognize(image, lang):
     return result.stdout.decode().strip()
 
 
-def _apply(page, image, lang):
+def _apply(page, image, lang, engine):
+    if engine == "lekha":
+        from . import recognize
+        from PIL import Image
+        image.thumbnail((3200, 3200))
+        rgba = image.convert("RGBA")
+        gray = Image.new("L", rgba.size, 255)
+        gray.paste(rgba.convert("L"), mask=rgba.getchannel("A"))
+        result = recognize(gray.tobytes(), *gray.size)
+        if not result["accepted"]:
+            page["warnings"].append("No recognized words. Try general OCR.")
+            return
+        page.update(original=page["text"], text=result["text"], ocr="lekha",
+                    recognition=result, warnings=["Experimental legal vocabulary. □ means unknown. Verify against the page."])
+        return
     text = _recognize(image, lang)
     if text:
         page.update(original=page["text"], text=text, ocr=lang,
@@ -77,7 +91,7 @@ def _apply(page, image, lang):
         page["warnings"].append("OCR returned no text.")
 
 
-def scan(data, lang):
+def scan(data, lang, engine):
     from PIL import Image, ImageOps, ImageSequence
     report = {"sha256": sha256(data).hexdigest(), "pages": []}
     with Image.open(BytesIO(data)) as images:
@@ -85,12 +99,12 @@ def scan(data, lang):
             if i >= 100 or frame.width * frame.height > 50_000_000:
                 raise ValueError("Scan exceeds 100 frames or 50 megapixels")
             page = {"number": i + 1, "text": "", "warnings": [], "spans": []}
-            _apply(page, ImageOps.exif_transpose(frame), lang)
+            _apply(page, ImageOps.exif_transpose(frame), lang, engine)
             report["pages"].append(page)
     return report
 
 
-def scan_pdf(data, report, lang, force):
+def scan_pdf(data, report, lang, force, engine):
     import pypdfium2 as pdfium
     with pdfium.PdfDocument(data) as doc:
         for page in report["pages"]:
@@ -99,9 +113,9 @@ def scan_pdf(data, report, lang, force):
             handle = doc[page["number"] - 1]
             try:
                 width, height = handle.get_size()
-                bitmap = handle.render(scale=min(3.5, 3600 / max(width, height)))
+                bitmap = handle.render(scale=min(2.5 if engine == "lekha" else 3.5, 3600 / max(width, height)))
                 try:
-                    _apply(page, bitmap.to_pil(), lang)
+                    _apply(page, bitmap.to_pil(), lang, engine)
                 finally:
                     bitmap.close()
             finally:

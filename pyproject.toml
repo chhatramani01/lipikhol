@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lipikhol"
-version = "0.2.0"
+version = "0.3.0"
 description = "Recover Nepali Unicode from PDFs, Office documents, text and websites with the LipiKhol Rust engine"
 readme = "README.md"
 license = "MIT"

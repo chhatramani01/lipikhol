@@ -167,6 +167,7 @@ impl Flow {
                 x: 0.,
                 y: 0.,
                 size: 0.,
+                width: 0.,
             });
         }
         p.text = p.text.trim().to_string();

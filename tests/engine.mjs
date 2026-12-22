@@ -14,3 +14,13 @@ assert.equal(
 );
 assert.throws(() => execute(core, new Uint8Array([0, 1, 2])), /PDF/);
 console.log("WebAssembly smoke tests passed");
+const scan = execute(core, await readFile("tests/public.gray"), {
+  scan: [160, 41],
+});
+assert.equal(scan.text, "सार्वजनिक");
+assert.equal(scan.accepted, 1);
+assert.throws(
+  () => execute(core, new Uint8Array([8]), { scan: [4, 4] }),
+  /grayscale/,
+);
+console.log("Embedded Lekha model passed");

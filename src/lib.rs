@@ -1,4 +1,6 @@
+pub mod ocr;
 mod tools;
+mod vision;
 pub use tools::{preeti, roman, transform};
 mod formats;
 pub use formats::{read, repair};
@@ -17,6 +19,7 @@ mod wasm {
     #[derive(Deserialize)]
     struct Options {
         font: Option<String>,
+        scan: Option<[usize; 2]>,
         filename: Option<String>,
         #[serde(default)]
         overrides: BTreeMap<String, String>,
@@ -38,6 +41,9 @@ mod wasm {
     fn decode(b: &[u8], h: usize) -> Result<Vec<u8>, String> {
         let (head, data) = b.split_at_checked(h).ok_or("Bad header")?;
         let cfg: Options = serde_json::from_slice(head).map_err(|_| "Invalid options")?;
+        if let Some([w, h]) = cfg.scan {
+            return serde_json::to_vec(&ocr::recognize(data, w, h)?).map_err(|e| e.to_string());
+        }
         if let Some(name) = cfg.font {
             let text = std::str::from_utf8(data).map_err(|_| "Invalid UTF-8")?;
             let out = transform(text, &name)?;

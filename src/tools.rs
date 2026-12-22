@@ -82,10 +82,15 @@ pub fn preeti(s: &str) -> String {
 fn roman_word(word: &str) -> String {
     let low = word.to_ascii_lowercase();
     let special = match low.as_str() {
-        "nepal" => "नेपाल",
+        "nepal" | "nepaal" => "नेपाल",
+        "swiikrti" | "swikriti" => "स्वीकृति",
+        "dartaa" | "darta" => "दर्ता",
+        "shartaharuu" => "शर्तहरू",
+        "sarkarko" => "सरकारको",
+        "suchanaa" => "सूचना",
         "nepali" => "नेपाली",
         "nepalko" => "नेपालको",
-        "sarkar" => "सरकार",
+        "sarkar" | "sarakaar" | "sarkaar" => "सरकार",
         "kanoon" | "kanun" => "कानून",
         "sambidhan" | "sambidhaan" | "samvidhan" => "संविधान",
         "nyaya" | "nyay" => "न्याय",
@@ -217,6 +222,23 @@ fn roman_word(word: &str) -> String {
     out
 }
 pub fn roman(s: &str) -> String {
+    let mut result = String::new();
+    let mut parts = s.split(char::from(96));
+    if let Some(first) = parts.next() {
+        result.push_str(&roman_run(first))
+    }
+    while let Some(literal) = parts.next() {
+        if let Some(more) = parts.next() {
+            result.push_str(literal);
+            result.push_str(&roman_run(more))
+        } else {
+            result.push(char::from(96));
+            result.push_str(literal)
+        }
+    }
+    result
+}
+fn roman_run(s: &str) -> String {
     let mut word = String::new();
     let mut result = String::new();
     for c in s.chars() {

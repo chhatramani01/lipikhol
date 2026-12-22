@@ -1,4 +1,14 @@
-# Validation report · 0.2.0
+# LipiKhol validation
+
+## V3 · 0.3.0
+
+The [Lekha model report](../models/README.md) separates full-page recognition on 108 held-out pages from classification of isolated word crops. A repeat run with the same prepared word data produced identical model bytes. The Rust, WebAssembly and installed Python tests include the same small synthetic grayscale crop of सार्वजनिक and a malformed input check.
+
+The V3 installed wheel and native binary also returned identical text on all 318 selectable and scanned source pages with OCR off. Of those pages, 315 contained some extracted text. Agreement checks consistency between targets. It cannot measure linguistic accuracy.
+
+The browser review test edits a line, jumps to the edit from a second page, saves, filters and restores the local copy. A separate check rendered the exported Unicode PDF and recovered नेपाल सरकारको सूचना from the search layer. This small horizontal sample cannot establish layout fidelity on court files. The OCR tests cover a synthetic scan, region selection, review, word export, comparisons and verified corrections. See [the browser tests](../tests/web.spec.mjs) for the fixtures and optional inputs.
+
+## Earlier conversion benchmark · 0.2.0
 
 **22 December 2026** · Rust 1.100.1, Linux x86-64, Python 3.12, Wasmtime 51.0.0. Measurements on one shared development machine. Download and OCR time are excluded.
 

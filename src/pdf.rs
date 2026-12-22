@@ -30,6 +30,7 @@ pub struct Span {
     pub x: f32,
     pub y: f32,
     pub size: f32,
+    pub width: f32,
 }
 
 fn num(a: &[Object], i: usize) -> f32 {
@@ -546,6 +547,7 @@ fn assemble(p: &mut Page, mut runs: Vec<Run>, overrides: &BTreeMap<String, Strin
                 x: r.x,
                 y: r.y,
                 size: r.size,
+                width: (right - r.x).max(r.size * 0.25),
             });
         }
         if !line.trim().is_empty() {

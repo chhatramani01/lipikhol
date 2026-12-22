@@ -1,0 +1,14 @@
+{
+  "court.pdf": {
+    "url": "https://supremecourt.gov.np/scjed/public/assets/downloads/legalmaterials/%E0%A4%90%E0%A4%A8/%E0%A4%AE%E0%A5%81%E0%A4%B2%E0%A5%81%E0%A4%95%E0%A5%80%20%E0%A4%A6%E0%A5%87%E0%A4%B5%E0%A4%BE%E0%A4%A8%E0%A5%80%20%28%E0%A4%B8%E0%A4%82%E0%A4%B9%E0%A4%BF%E0%A4%A4%E0%A4%BE%29%20%E0%A4%90%E0%A4%A8%2C%E0%A5%A8%E0%A5%A6%E0%A5%AD%E0%A5%AA.pdf",
+    "sha256": "76922747920bf8ad675dc0c3dff727a7edea894473f2fde04b76bdca3097598a"
+  },
+  "film.pdf": {
+    "url": "https://film.gov.np/media/filmgov/uploads/%E0%A4%9A%E0%A4%B2%E0%A4%9A%E0%A4%A4%E0%A4%B0-%E0%A4%A8%E0%A4%B0%E0%A4%AE%E0%A4%A3-%E0%A4%AA%E0%A4%B0%E0%A4%A6%E0%A4%B0%E0%A4%B6%E0%A4%A8-%E0%A4%A4%E0%A4%A5-%E0%A4%B5%E0%A4%A4%E0%A4%B0%E0%A4%A3-%E0%A4%A8%E0%A4%AF%E0%A4%AE%E0%A4%B5%E0%A4%B2-%E0%A5%A8%E0%A5%A6%E0%A5%AB%E0%A5%AD.pdf",
+    "sha256": "699085734a25eb07c638fcc6694ef115e1fcf35700ef1b13df8dde2a36c640a7"
+  },
+  "parsa.pdf": {
+    "url": "https://daoparsa.moha.gov.np/upload/7f22b3f541b3ed156d97d5c401c1720a/files/Sadachar_Sanhita_Pocket%281%29.pdf",
+    "sha256": "fb5cb21270b3e6d6fac7d7048224af3f4b502ca89cba9ce4cf07c353199949b4"
+  }
+}

@@ -13,8 +13,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         match arg.as_str() {
             "--help" | "-h" => {
                 println!(
-                    "lipikhol [--json | --jsonl] [--map F1=Preeti] file.pdf article.html paper.docx ...\nlipikhol --text Preeti < input.txt"
+                    "lipikhol [--json | --jsonl] [--map F1=Preeti] file.pdf article.html paper.docx ...\nlipikhol --text Preeti < input.txt\nlipikhol --scan WIDTH HEIGHT < grayscale.raw"
                 );
+                return Ok(());
+            }
+            "--scan" => {
+                let w = args.next().ok_or("Missing width")?.parse()?;
+                let h = args.next().ok_or("Missing height")?.parse()?;
+                let mut data = vec![];
+                io::stdin().take(16_777_217).read_to_end(&mut data)?;
+                serde_json::to_writer(io::stdout(), &lipikhol::ocr::recognize(&data, w, h)?)?;
                 return Ok(());
             }
             "--json" => mode = "json",

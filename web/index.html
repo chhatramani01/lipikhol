@@ -24,6 +24,7 @@
     />
     <link rel="icon" href="logo.webp" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="studio.css" />
     <link
       rel="preload"
       as="font"
@@ -36,9 +37,14 @@
   <body>
     <header>
       <div class="bar">
-        <a class="brand" href="./"><img src="logo.webp" alt="" />LipiKhol</a>
+        <a class="brand" href="./"
+          ><img src="logo.webp" alt="" />LipiKhol<span class="version"
+            >V3</span
+          ></a
+        >
         <nav>
           <button id="home" class="current" data-ne="रूपान्तरण">Converter</button
+          ><button data-open="modelCard" data-ne="ओसीआर">Lekha OCR</button
           ><button data-open="guide" data-ne="प्रयोग विधि">How it works</button
           ><button data-open="dev" data-ne="विकासकर्ता">Developers</button>
         </nav>
@@ -66,8 +72,8 @@
             <p
               data-ne="पुराना नेपाली फन्टमा लेखिएका कागजातलाई खोज्न, प्रतिलिपि बनाउन र सच्याउन मिल्ने पाठमा बदल्नुहोस्।"
             >
-              Recover searchable Unicode from government records, news articles
-              and scans.
+              Turn government records, news and scans into searchable Unicode.
+              Review every line against the original.
             </p>
           </div>
         </div>
@@ -76,7 +82,7 @@
             <button class="selected" id="pdfTab" aria-pressed="true">
               <i data-i="pdf"></i><span data-ne="फाइल">Files</span></button
             ><button id="textTab" aria-pressed="false">
-              <i data-i="type"></i><span data-ne="पाठ">Text tools</span></button
+              <i data-i="type"></i><span data-ne="पाठ">Scratchpad</span></button
             ><button id="webTab" aria-pressed="false">
               <i data-i="globe"></i><span data-ne="वेबसाइट">Website</span>
             </button>
@@ -85,9 +91,7 @@
             </button>
             <span class="local"
               ><i data-i="shield"></i
-              ><span data-ne="तपाईंको उपकरणमै"
-                >Processed on this device</span
-              ></span
+              ><span data-ne="तपाईंको उपकरणमै">Local processing</span></span
             >
           </div>
           <div id="pdfPanel">
@@ -108,6 +112,27 @@
                   ><i data-i="right"></i>
                 </button>
               </div>
+            </div>
+            <div class="defaults">
+              <label
+                >Collection
+                <select
+                  class="collections"
+                  id="importDomain"
+                  aria-label="Default collection"
+                ></select
+              ></label>
+              <label
+                >Image OCR
+                <select id="imageMode" aria-label="Image OCR engine">
+                  <option value="standard">Nepali + English</option>
+                  <option value="lekha">Lekha · Rust</option>
+                  <option value="off">Manual</option>
+                </select></label
+              >
+              <button class="link" id="scanDemo">
+                <i data-i="scan"></i> Try OCR
+              </button>
             </div>
             <div class="supported">
               <span data-ne="समर्थित फन्ट">Supported fonts</span>
@@ -175,9 +200,33 @@
               placeholder="Search your library"
               aria-label="Search library"
             />
+            <div class="shelf-tools">
+              <select
+                class="collections"
+                id="filterDomain"
+                aria-label="Filter collection"
+              ></select>
+              <select id="filterState" aria-label="Review status">
+                <option value="any">All statuses</option>
+                <option value="pending">Needs review</option>
+                <option value="verified">Verified</option>
+                <option value="edited">Edited</option>
+              </select>
+              <button class="outline" id="newFromLibrary">
+                <i data-i="plus"></i> Open files
+              </button>
+            </div>
+            <div id="stats"></div>
             <div id="shelf"></div>
           </section>
           <div id="typePanel" hidden>
+            <div class="switcher" id="modes">
+              <button data-method="Preeti" class="on">Legacy font</button
+              ><button data-method="Roman">Roman keyboard</button
+              ><button data-method="Repair">Repair UTF-8</button
+              ><button data-method="PreetiOut">Unicode → Preeti</button>
+            </div>
+            <p class="helpLine" id="keytip"></p>
             <div class="typegrid">
               <label
                 ><span class="line"
@@ -208,7 +257,7 @@
             <details id="inspectText">
               <summary>Character inspector</summary>
               <p id="lint"></p>
-              <pre id="scalars"></pre>
+              <div id="scalars"></div>
             </details>
             <div class="line">
               <button class="link" id="fill" data-ne="उदाहरण राख्नुहोस्">
@@ -283,6 +332,11 @@
             </button>
           </div>
           <div class="rail">
+            <select
+              id="domain"
+              class="collections"
+              aria-label="Document collection"
+            ></select>
             <button class="link" id="keep">
               <i data-i="library"></i>Save to library
             </button>
@@ -291,6 +345,9 @@
               <i data-i="scan"></i>OCR blank pages
             </button>
             <button class="link" id="rotate">Rotate</button>
+            <button class="link" id="lab">
+              <i data-i="scan"></i>OCR studio
+            </button>
             <button class="link" id="utilities">Review tools</button>
             <button class="link" id="imeButton">Type Nepali</button>
             <button class="link" id="details">Page details</button>
@@ -312,34 +369,64 @@
             ><button id="insert" class="outline">Insert</button
             ><button class="link" id="hideIme">Close</button>
           </div>
+          <div id="navigator">
+            <div id="pageStrip"></div>
+            <div id="editsNav">
+              <button id="beforeEdit" class="link" aria-label="Previous edit">
+                ‹</button
+              ><span id="editCount">No edits</span
+              ><button class="link" id="afterEdit" aria-label="Next edit">
+                ›
+              </button>
+            </div>
+          </div>
           <div class="spread">
-            <div class="pane">
+            <div class="pane paperPane">
               <div class="line">
                 <strong data-ne="मूल प्रति">Original</strong>
                 <div class="row">
-                  <button class="link" id="rawBtn">Raw text</button
-                  ><button class="icon" id="zoom" aria-label="Toggle zoom">
-                    <i data-i="zoom"></i>
+                  <button class="link" id="rawBtn">Raw text</button>
+                  <button
+                    id="pins"
+                    aria-pressed="true"
+                    title="Show matched lines"
+                  >
+                    Highlights
                   </button>
+                  <div class="magnify">
+                    <button id="lessZoom" aria-label="Zoom out">−</button
+                    ><button id="zoom" title="Reset scale">100%</button
+                    ><button id="moreZoom" aria-label="Zoom in">+</button>
+                  </div>
                 </div>
               </div>
               <div class="viewer">
-                <canvas></canvas>
+                <div id="paper">
+                  <canvas></canvas>
+                  <div id="overlay"></div>
+                </div>
                 <pre hidden id="raw"></pre>
               </div>
             </div>
-            <div class="pane">
+            <div class="pane readingPane">
               <div class="line">
-                <strong>Unicode</strong>
+                <div class="switcher" id="displayMode">
+                  <button id="blocksBtn" class="on">Lines</button
+                  ><button id="plainBtn">Text</button
+                  ><button id="englishBtn" title="Saved translation">EN</button>
+                </div>
                 <div class="row">
-                  <button class="link" id="reset">Reset</button
-                  ><button class="link" id="ocr">
-                    <i data-i="scan"></i> OCR</button
-                  ><button id="copyPage" class="link">
+                  <button class="link" id="reset">Reset</button>
+                  <button class="link" id="ocr">
+                    <i data-i="scan"></i> OCR
+                  </button>
+                  <button id="copyPage" class="link">
                     <i data-i="copy"></i><span data-ne="प्रतिलिपि">Copy</span>
                   </button>
                 </div>
               </div>
+              <div id="lineList" lang="ne"></div>
+              <div id="english" lang="en" hidden></div>
               <textarea
                 id="edit"
                 aria-label="Edit Unicode page"
@@ -396,6 +483,87 @@
         scripts.
       </p>
     </dialog>
+    <dialog id="modelCard">
+      <small class="kicker">LIPIKHOL · COMPUTER VISION</small>
+      <h2>Lekha OCR</h2>
+      <p>
+        A small visual word reader trained on rendered pages of Nepal’s civil
+        code. It runs locally in Rust and WebAssembly.
+      </p>
+      <div class="facts">
+        <strong>2,096<small>word classes</small></strong
+        ><strong>171,576<small>training views</small></strong
+        ><strong>190<small>training pages</small></strong>
+      </div>
+      <h3>Best for printed Preeti legal text</h3>
+      <p>
+        Unrecognized words appear as □. Try the general Nepali + English engine
+        for new vocabulary, photos and mixed scripts. Check all numbers against
+        the scan.
+      </p>
+      <p>
+        On 41 held-out civil code pages, the full-page word error rate was
+        33.26% against extracted text. The model can misread familiar words too.
+      </p>
+      <button id="tryModel" class="primary">Open a practice scan</button>
+      <p>
+        <a
+          href="https://github.com/chhatramani01/lipikhol/blob/main/models/README.md"
+          target="_blank"
+          rel="noopener"
+          >Training and evaluation ↗</a
+        >
+      </p>
+    </dialog>
+    <dialog id="ocrStudio">
+      <small class="kicker">LOCAL · NO UPLOAD</small>
+      <h2>OCR studio</h2>
+      <div class="line">
+        <select aria-label="OCR method" id="ocrMethod">
+          <option value="standard">General · Nepali + English</option>
+          <option value="lekha">Lekha · legal vocabulary</option></select
+        ><button class="primary" id="runScan">Read scan</button>
+      </div>
+      <p id="scanNote" role="status">
+        Drag a box on the page to read a region, or read the whole page.
+      </p>
+      <div id="ocrCols">
+        <div>
+          <div id="scanView">
+            <img id="scanImg" alt="Select a scan region" draggable="false" />
+            <div id="cropRect" hidden></div>
+            <div id="wordRect" hidden></div>
+          </div>
+          <button id="clearCrop" class="link">Use whole page</button>
+        </div>
+        <div>
+          <div id="alternative" hidden>
+            <div class="line">
+              <strong id="otherName"></strong
+              ><button id="swapReading" class="link">
+                Review this reading
+              </button>
+            </div>
+            <div id="otherText" lang="ne"></div>
+          </div>
+          <div id="chips" lang="ne"></div>
+          <textarea
+            lang="ne"
+            id="scanText"
+            aria-label="OCR result"
+            placeholder="Recognized text appears here. Edit it before applying."
+            rows="8"
+          ></textarea>
+        </div>
+      </div>
+      <div class="line">
+        <button class="link" id="saveBoxes">Word boxes</button
+        ><button id="trainingPair" class="link" disabled>
+          Image + text ZIP</button
+        ><button class="outline" id="copyScan">Copy</button
+        ><button class="primary" id="applyScan" disabled>Use text</button>
+      </div>
+    </dialog>
     <dialog id="info">
       <h2>Page details</h2>
       <h3 id="category"></h3>
@@ -411,18 +579,26 @@
       <h2>Keyboard shortcuts</h2>
       <p>Use these outside text fields.</p>
       <pre>
-J / K     Next / previous page
-H / L     Previous / next document
-/         Search in the document
-I         Edit the page
-A         Type Nepali from Roman letters
-N         Next search match
-V         Toggle verified
-S         Save to library
-?         Show this guide</pre>
+j / k      Next / previous line
+gg / G     First / last line
+h / l      Previous / next page
+H / L      First / last page
+:          Jump to page
+/ · n · N  Search · next · previous
++ / − / z  Zoom in / out / reset
+i · e · ↵  Edit current line
+a          Roman keyboard
+f · E      Font preview · translation
+r · t · o  AI tools · translation · OCR studio
+[ / ]      Previous / next correction
+v / Space  Verify line and advance
+V · s      Verify page · save to library
+y / Y      Copy line / page
+m          Toggle Roman typing mode
+gl / gs    Library / scratchpad from home
+?          Shortcuts</pre>
       <p>
-        Click in the Unicode text to locate the matching raw line before
-        editing. Press Esc to leave the editor.
+        Select a phrase to replace it. Press Enter to apply or Esc to cancel.
       </p>
     </dialog>
     <dialog id="utility">
@@ -568,11 +744,17 @@ S         Save to library
       </p>
       <button id="mcp" class="outline">Enable text tool</button>
       <p>
+        Optional review controls allow navigation, selection and AI dialog
+        controls. Sharing the current page text needs separate confirmation for
+        each request.
+      </p>
+      <button class="outline" id="workMcp">Enable review controls</button>
+      <p>
         Install the Python wheel in one command. The same compiled Rust engine
         runs in Python and the browser.
       </p>
       <pre id="install">
-python -m pip install https://raw.githubusercontent.com/chhatramani01/lipikhol/main/wheels/lipikhol-0.2.0-py3-none-any.whl</pre>
+python -m pip install https://raw.githubusercontent.com/chhatramani01/lipikhol/main/wheels/lipikhol-0.3.0-py3-none-any.whl</pre>
       <button class="link" id="copyInstall">Copy install command</button>
       <pre>
 import lipikhol as lk
@@ -602,6 +784,19 @@ for row in lk.corpus(["law.pdf"]):
         the result.
       </p>
       <div id="formats"></div>
+      <details id="fontExport">
+        <summary>Use your own legacy typeface</summary>
+        <p>
+          Choose a local Preeti TTF or OTF for edited lines in the legacy layout
+          export. Only load fonts you may use. The original page is rasterized.
+        </p>
+        <input
+          id="localTTF"
+          type="file"
+          accept=".ttf,.otf"
+          aria-label="Local Preeti file"
+        />
+      </details>
     </dialog>
     <div id="toast" role="status" hidden></div>
     <div id="print"></div>
